@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Common Registration Portal - Unified Farmer Interface</title>
+    
+    <!-- 1. Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Google Fonts for Indian Languages -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;700&family=Noto+Sans+Malayalam:wght@400;500;700&family=Noto+Sans+Tamil:wght@400;500;700&family=Noto+Sans+Telugu:wght@400;500;700&family=Noto+Sans+Gurmukhi:wght@400;500;700&family=Noto+Sans+Gujarati:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- 2. Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { 
+                        sans: ['Noto Sans', 'sans-serif'],
+                        devanagari: ['Noto Sans Devanagari', 'sans-serif'],
+                        malayalam: ['Noto Sans Malayalam', 'sans-serif'],
+                        tamil: ['Noto Sans Tamil', 'sans-serif'],
+                        telugu: ['Noto Sans Telugu', 'sans-serif'],
+                        gurmukhi: ['Noto Sans Gurmukhi', 'sans-serif'],
+                        gujarati: ['Noto Sans Gujarati', 'sans-serif'],
+                        bengali: ['Noto Sans Bengali', 'sans-serif'],
+                    },
+                    colors: {
+                        gov: {
+                            dark: '#2d2d2d', 
+                            header: '#ffffff',
+                            blue: '#004080', 
+                            lightBlue: '#0055AA',
+                            accent: '#1d4ed8'
+                        },
+                        status: {
+                            approvedBg: '#dcfce7', approvedText: '#166534',
+                            pendingBg: '#fef9c3', pendingText: '#854d0e',
+                            actionBg: '#fee2e2', actionText: '#991b1b',
+                        }
+                    },
+                    boxShadow: {
+                        'float': '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
+                        'card': '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #e5e7eb; -webkit-tap-highlight-color: transparent; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding-top: 0px; }
+        
+        .app-frame {
+            width: 100%;
+            max-width: 414px; 
+            min-height: 100vh;
+            background-color: #ffffff;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 0 50px rgba(0,0,0,0.15);
+        }
+
+        /* Transitions */
+        .page-enter { animation: slideInRight 0.3s ease-out forwards; }
+        .hidden-view { display: none !important; }
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        
+        @keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+
+        /* Land Records Specifics */
+        .header-gradient { background: linear-gradient(180deg, #003366 0%, #004080 100%); }
+        .tab-active { border-bottom: 2px solid #004080; color: #004080; font-weight: 600; }
+        .tab-inactive { color: #6b7280; }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .animate-slide-up { animation: slideUp 0.4s ease-out forwards; }
+        @keyframes scan-line { 0% { top: 0; opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+        .scan-laser { position: absolute; left: 0; width: 100%; height: 2px; background: #ef4444; box-shadow: 0 0 4px #ef4444; animation: scan-line 2s linear infinite; }
+    </style>
+</head>
+<body class="bg-gray-200">
+
+<div class="app-frame flex flex-col">
+
+    <!-- ==================== HEADER ==================== -->
+    <header id="app-header" class="sticky top-0 z-40 bg-white shadow-sm">
+        <div class="bg-[#333333] text-white px-4 py-2 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <i onclick="app.toggleMenu()" class="fa-solid fa-bars text-xl cursor-pointer hover:text-gray-300"></i>
+                <div class="flex flex-col">
+                    <span class="text-sm font-medium leading-none" data-key="header_title_short">Common Registration Portal</span>
+                    <span class="text-[10px] text-gray-400 leading-none mt-0.5">crp.gov.in</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-5 text-lg">
+                <i class="fa-regular fa-bell cursor-pointer"></i>
+                <i class="fa-solid fa-share-nodes cursor-pointer"></i>
+                <i class="fa-solid fa-magnifying-glass cursor-pointer"></i>
+            </div>
+        </div>
+
+        <div class="px-3 py-2 flex justify-between items-start border-b border-gray-200 bg-white">
+            <div class="flex items-center gap-2">
+                <div class="w-8 mt-1">
+                   <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" alt="Emblem" class="w-full opacity-90">
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-[10px] font-bold text-gray-600 leading-tight">कृषि एवं किसान<br>कल्याण मंत्रालय</span>
+                    <span class="text-[9px] font-bold text-gray-800 leading-tight uppercase mt-0.5" data-key="ministry_title">Ministry of<br>Agriculture and<br>Farmers Welfare</span>
+                </div>
+            </div>
+            <div class="flex flex-col items-end gap-1">
+                <div class="flex gap-2 text-[9px] text-gray-500 mt-1">
+                    <span data-key="skip_main">Skip to<br>Main<br>Content</span>
+                    <span class="border-l border-gray-300 pl-2" data-key="screen_reader">Screen<br>Reader<br>Access</span>
+                </div>
+                <div class="bg-gray-100 px-2 py-1 rounded flex items-center gap-1 mt-1 cursor-pointer relative group border border-gray-200">
+                    <i class="fa-solid fa-globe text-gray-500 text-xs"></i>
+                    <select id="lang-select" onchange="app.changeLanguage(this.value)" class="bg-transparent text-[10px] font-bold text-gray-700 outline-none appearance-none pr-3 cursor-pointer">
+                        <option value="en">English</option>
+                        <option value="hi">हिंदी</option>
+                        <option value="ml">മലയാളം</option>
+                        <option value="mr">मराठी</option>
+                        <option value="pa">ਪੰਜਾਬੀ</option>
+                        <option value="ta">தமிழ்</option>
+                        <option value="te">తెలుగు</option>
+                        <option value="gu">ગુજરાતી</option>
+                        <option value="bn">বাংলা</option>
+                    </select>
+                    <i class="fa-solid fa-caret-down text-gray-500 text-[10px] absolute right-2 pointer-events-none"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HAMBURGER MENU ==================== -->
+    <div id="menu-overlay" class="absolute inset-0 bg-black/60 z-50 hidden transition-opacity" onclick="app.toggleMenu()">
+        <div class="bg-white w-[85%] h-full shadow-2xl transform transition-transform -translate-x-full flex flex-col" id="menu-panel" onclick="event.stopPropagation()">
+            <div class="bg-gov-blue text-white p-6 relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 w-32 h-32 bg-white/10 rounded-full"></div>
+                <i onclick="app.toggleMenu()" class="fa-solid fa-xmark absolute top-4 right-4 text-xl cursor-pointer hover:bg-white/20 rounded-full p-1 w-8 h-8 flex items-center justify-center transition"></i>
+                <div class="mt-4 flex items-center gap-4 relative z-10">
+                    <div class="w-14 h-14 bg-white rounded-full p-0.5 shadow-lg overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1595152772835-219674b2a8a6?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80" class="w-full h-full object-cover rounded-full">
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg" data-key="user_name">Rajesh Kumar</h3>
+                        <p class="text-xs text-blue-200 font-mono">ID: AGRI-MP-123456</p>
+                        <span class="inline-block mt-1 bg-green-500/20 text-green-300 text-[10px] px-2 py-0.5 rounded border border-green-500/30" data-key="verified_status">● Verified</span>
+                    </div>
+                </div>
+            </div>
+            <nav class="flex-1 py-2 overflow-y-auto">
+                <a href="#" class="flex items-center gap-4 px-6 py-4 hover:bg-blue-50 text-gray-700 border-b border-gray-100 transition"><div class="w-8 flex justify-center"><i class="fa-solid fa-circle-info text-blue-600"></i></div><span class="font-medium text-sm" data-key="menu_about">About Schemes</span></a>
+                <a href="#" class="flex items-center gap-4 px-6 py-4 hover:bg-blue-50 text-gray-700 border-b border-gray-100 transition"><div class="w-8 flex justify-center"><i class="fa-solid fa-file-signature text-blue-600"></i></div><span class="font-medium text-sm" data-key="menu_apply">Apply for Benefits</span></a>
+                <a href="#" class="flex items-center gap-4 px-6 py-4 hover:bg-blue-50 text-gray-700 border-b border-gray-100 transition"><div class="w-8 flex justify-center"><i class="fa-solid fa-headset text-blue-600"></i></div><span class="font-medium text-sm" data-key="menu_help">Helpline (1551)</span></a>
+            </nav>
+            <div class="p-6 border-t border-gray-200 bg-gray-50">
+                <button onclick="app.logout()" class="flex items-center gap-3 text-red-600 font-bold text-sm w-full hover:bg-red-50 p-2 rounded transition"><i class="fa-solid fa-arrow-right-from-bracket"></i> <span data-key="logout">Logout</span></button>
+                <div class="text-center text-[10px] text-gray-400 mt-4">v2.4.0 • Powered by NIC</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== VIEW 1: LOGIN ==================== -->
+    <div id="view-login" class="flex-1 flex flex-col bg-white relative z-0">
+        <div class="bg-gov-blue text-white px-6 pt-8 pb-16 rounded-b-[2.5rem] shadow-lg relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-48 h-48 bg-white/5 rounded-full -mr-10 -mt-10"></div>
+            <h1 class="text-2xl font-bold mb-4" data-key="login_welcome">Welcome Farmer</h1>
+            <p class="text-sm text-blue-100 mb-6 leading-relaxed" data-key="login_subtext">Access 15+ Central & State Schemes with a Single Identity.</p>
+            <ul class="space-y-3 text-sm">
+                <li class="flex items-center gap-3"><i class="fa-solid fa-circle-check text-green-400"></i> <span data-key="login_feat1">One-time Registration</span></li>
+                <li class="flex items-center gap-3"><i class="fa-solid fa-circle-check text-green-400"></i> <span data-key="login_feat2">Auto-Eligibility Check</span></li>
+                <li class="flex items-center gap-3"><i class="fa-solid fa-circle-check text-green-400"></i> <span data-key="login_feat3">Direct Benefit Transfer (DBT)</span></li>
+            </ul>
+        </div>
+        <div class="px-6 -mt-8 relative z-10 flex-1 flex flex-col">
+            <div class="bg-white rounded-2xl shadow-float p-6 border border-gray-100 mb-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-1" data-key="login_title">Login to Portal</h2>
+                <p class="text-xs text-gray-500 mb-6" data-key="login_instruction">Enter your details to proceed</p>
+                <div class="space-y-5">
+                    <div>
+                        <label class="text-xs font-bold text-gray-500 uppercase tracking-wide" data-key="login_label">Farmer ID OR Aadhaar</label>
+                        <div class="relative mt-1">
+                            <i class="fa-regular fa-id-card absolute left-3 top-3.5 text-gray-400"></i>
+                            <input type="text" id="login-input" placeholder="Ex: AGRI-1234 or 1234 5678" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none text-sm transition-all bg-gray-50 focus:bg-white">
+                        </div>
+                        <p class="text-[10px] text-gray-400 mt-1" data-key="login_helper">We automatically detect Aadhaar vs Farmer ID.</p>
+                    </div>
+                    <button onclick="app.login()" class="w-full bg-gov-blue text-white py-3.5 rounded-lg font-bold shadow-lg hover:bg-blue-900 transition-all active:scale-[0.98] flex justify-center items-center gap-2"><span data-key="continue">Continue</span> <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+            <div class="mt-auto mb-6 space-y-3">
+                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest pl-1" data-key="updates_title">Latest Updates</p>
+                <div class="bg-green-50 border-l-4 border-green-500 p-3 rounded-r-lg shadow-sm">
+                    <h4 class="text-xs font-bold text-green-800 flex items-center gap-2"><i class="fa-solid fa-leaf"></i> <span data-key="new_scheme_alert">New Scheme Alert</span></h4>
+                    <p class="text-[10px] text-green-700 mt-1" data-key="kusum_scheme">Apply for Solar Pump Subsidy (Kusum Yojana) before Dec 31st.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== VIEW 2: DASHBOARD ==================== -->
+    <div id="view-dashboard" class="flex-1 flex flex-col hidden-view bg-gray-50">
+        <div class="bg-gradient-to-r from-gov-blue to-[#0055AA] text-white pt-6 pb-20 px-5 relative shadow-lg">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold mb-1"><span data-key="welcome">Welcome</span>, <span data-key="user_firstname">Rajesh</span>!</h1>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-mono bg-white/10 px-2 py-0.5 rounded border border-white/20">ID: AGRI-MP-123456</span>
+                        <div class="w-3 h-3 bg-green-400 rounded-full shadow-[0_0_8px_rgba(74,222,128,0.8)]"></div>
+                    </div>
+                </div>
+                <div class="w-16 h-16 rounded-full border-2 border-white/60 overflow-hidden bg-gray-800 shadow-md">
+                    <!-- Image of Indian Farmer -->
+                    <img src="https://images.unsplash.com/photo-1595152772835-219674b2a8a6?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80" alt="Rajesh" class="w-full h-full object-cover">
+                </div>
+            </div>
+        </div>
+
+        <div class="px-4 -mt-10 relative z-20 mb-2">
+            <div class="bg-white rounded-2xl shadow-float p-1.5 flex justify-between items-stretch h-16 border border-gray-100">
+                <button onclick="app.switchTab('profile')" id="btn-profile" class="flex-1 rounded-xl text-xs font-medium transition-all duration-200 text-gov-blue bg-blue-50 flex flex-col items-center justify-center gap-1"><i class="fa-solid fa-id-card text-sm"></i> <span data-key="tab_profile">My Profile</span></button>
+                <div class="w-[1px] bg-gray-200 my-3 mx-1"></div>
+                <button onclick="app.switchTab('apply')" id="btn-apply" class="flex-1 rounded-xl text-xs font-medium transition-all duration-200 text-gray-500 hover:bg-gray-50 flex flex-col items-center justify-center gap-1"><i class="fa-regular fa-file-lines text-sm"></i> <span class="text-center" data-key="tab_apply">Apply<br>Schemes</span></button>
+                <div class="w-[1px] bg-gray-200 my-3 mx-1"></div>
+                <button onclick="app.switchTab('status')" id="btn-status" class="flex-1 rounded-xl text-xs font-medium transition-all duration-200 text-gray-500 hover:bg-gray-50 flex flex-col items-center justify-center gap-1"><i class="fa-solid fa-clock-rotate-left text-sm"></i> <span class="text-center" data-key="tab_status">Application<br>Status</span></button>
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto px-4 py-2 pb-24 hide-scroll">
+            <!-- PROFILE -->
+            <div id="tab-profile" class="space-y-4 page-enter">
+                <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2"><i class="fa-regular fa-user text-blue-600"></i> <span data-key="personal_details">Personal Details</span></h2>
+                <div class="bg-white rounded-2xl p-5 shadow-card border border-gray-100 space-y-6">
+                    <div class="flex items-center gap-4"><div class="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400"><i class="fa-regular fa-user text-lg"></i></div><div><p class="text-xs text-gray-400 uppercase font-bold" data-key="full_name">Full Name</p><p class="font-semibold text-gray-800 text-lg" data-key="user_name">Rajesh Kumar</p></div></div>
+                    <div class="flex items-center gap-4"><div class="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400"><i class="fa-solid fa-phone text-lg"></i></div><div><p class="text-xs text-gray-400 uppercase font-bold" data-key="mobile">Mobile Number</p><p class="font-semibold text-gray-800 text-lg">+91 98765432XX</p></div></div>
+                    <div class="flex items-center gap-4"><div class="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400"><i class="fa-solid fa-location-dot text-lg"></i></div><div><p class="text-xs text-gray-400 uppercase font-bold" data-key="location">Location</p><p class="font-semibold text-gray-800 leading-tight">Vidisha, Madhya Pradesh</p></div></div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-card border border-gray-100 mt-4">
+                    <div class="flex items-center gap-2 mb-4 text-green-700"><i class="fa-solid fa-seedling text-lg"></i><h3 class="font-bold text-lg" data-key="farm_details">Farm Details</h3></div>
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="bg-green-50 p-3 rounded-lg"><p class="text-xs text-green-600 mb-1" data-key="land_holding">Land Holding</p><p class="font-bold text-gray-800 text-lg">2.5 Acres</p></div>
+                        <div class="bg-green-50 p-3 rounded-lg"><p class="text-xs text-green-600 mb-1" data-key="major_crops">Major Crops</p><p class="font-bold text-gray-800 text-sm leading-tight" data-key="crop_names">Wheat, Soyabean</p></div>
+                    </div>
+                    <button onclick="app.openLandRecords()" class="w-full bg-white hover:bg-gray-50 text-gov-blue font-bold py-3.5 rounded-xl border border-blue-200 shadow-sm flex items-center justify-center gap-2 transition-colors"><span data-key="view_records">View Land Records</span> <i class="fa-solid fa-chevron-right text-xs"></i></button>
+                </div>
+            </div>
+
+            <!-- APPLY -->
+            <div id="tab-apply" class="space-y-4 hidden-view page-enter">
+                <h2 class="text-lg font-bold text-gray-800" data-key="avail_schemes">Available Schemes</h2>
+                <!-- PMFBY -->
+                <div class="bg-white rounded-2xl p-5 shadow-card border border-gray-100 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 bg-blue-600 w-16 h-16 rounded-bl-full -mr-8 -mt-8 opacity-10 group-hover:opacity-20 transition"></div>
+                    <div class="flex gap-4 mb-3">
+                        <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-700 text-2xl flex-shrink-0 shadow-sm border border-blue-100"><i class="fa-solid fa-shield-halved"></i></div>
+                        <div><h3 class="font-bold text-gray-800 leading-tight text-lg" data-key="scheme_pmfby">Pradhan Mantri Fasal Bima Yojana (PMFBY)</h3><p class="text-xs text-gray-500 mt-1 leading-relaxed" data-key="pmfby_desc">Crop insurance scheme to provide financial support...</p></div>
+                    </div>
+                    <div class="bg-gray-50 p-3 rounded-lg mb-4 flex items-start gap-2 border border-gray-100"><i class="fa-solid fa-circle-check text-green-500 text-xs mt-0.5"></i><p class="text-xs text-gray-600 font-medium" data-key="pmfby_benefit">Benefits: Risk cover for crops, financial support.</p></div>
+                    <button onclick="app.applyScheme(this)" class="w-full bg-gov-blue text-white py-3 rounded-lg font-bold text-sm hover:bg-blue-800 shadow-md transition flex justify-center items-center gap-2"><span data-key="apply_now">Apply Now</span> <i class="fa-solid fa-chevron-right text-xs"></i></button>
+                </div>
+                <!-- PM Kisan -->
+                <div class="bg-white rounded-2xl p-5 shadow-card border border-gray-100 relative overflow-hidden">
+                    <div class="flex gap-4 mb-3">
+                        <div class="w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center text-green-600 text-2xl flex-shrink-0 shadow-sm border border-green-100"><i class="fa-solid fa-plant-wilt"></i></div>
+                        <div><h3 class="font-bold text-gray-800 leading-tight text-lg" data-key="scheme_pmkisan">PM Kisan Samman Nidhi</h3><p class="text-xs text-gray-500 mt-1 leading-relaxed" data-key="pmkisan_desc">Income support of ₹6,000 per year in three equal...</p></div>
+                    </div>
+                    <div class="bg-gray-50 p-3 rounded-lg mb-4 flex items-start gap-2 border border-gray-100"><i class="fa-solid fa-circle-check text-green-500 text-xs mt-0.5"></i><p class="text-xs text-gray-600 font-medium" data-key="pmkisan_benefit">Benefits: Direct income support of ₹6,000/year.</p></div>
+                    <button onclick="app.applyScheme(this)" class="w-full bg-gov-blue text-white py-3 rounded-lg font-bold text-sm hover:bg-blue-800 shadow-md transition flex justify-center items-center gap-2"><span data-key="apply_now">Apply Now</span> <i class="fa-solid fa-chevron-right text-xs"></i></button>
+                </div>
+            </div>
+
+            <!-- STATUS -->
+            <div id="tab-status" class="space-y-4 hidden-view page-enter">
+                <h2 class="text-lg font-bold text-gray-800" data-key="your_apps">Your Applications</h2>
+                <!-- Approved -->
+                <div class="bg-white rounded-2xl p-5 shadow-card border border-gray-100">
+                    <div class="flex justify-between items-start mb-3"><h3 class="font-bold text-gray-800 w-2/3 leading-tight" data-key="scheme_pmkisan">PM Kisan Samman Nidhi</h3><span class="bg-status-approvedBg text-status-approvedText px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 border border-green-200"><i class="fa-solid fa-check-circle"></i> <span data-key="status_approved">Approved</span></span></div>
+                    <p class="text-[10px] text-gray-400 mb-4 font-mono">App ID: APP-KCC-2023-001 • Oct 25, 2023</p>
+                    <div class="bg-green-50 p-3 rounded-lg flex gap-2 items-start border border-green-100"><i class="fa-solid fa-circle-check text-green-600 mt-0.5 text-xs"></i><p class="text-xs text-green-800 font-medium" data-key="msg_credited">Installment credited to bank account.</p></div>
+                </div>
+                
+                <!-- Pending -->
+                <div class="bg-orange-50 rounded-2xl p-5 shadow-card border border-orange-200">
+                    <div class="flex justify-between items-start mb-3">
+                        <h3 class="font-bold text-gray-800 w-2/3 leading-tight" data-key="scheme_soil">Soil Health Card Scheme</h3>
+                        <span class="bg-orange-100 text-orange-700 px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 border border-orange-300">
+                            <i class="fa-solid fa-clock"></i> <span data-key="status_verify_pending">Verification Pending</span>
+                        </span>
+                    </div>
+                    <p class="text-[10px] text-gray-500 mb-4 font-mono">App ID: APP-SHC-2023-045 • Nov 10, 2023</p>
+                    <div class="bg-white p-3 rounded-lg border border-orange-100 mb-4">
+                        <p class="text-xs font-bold text-gray-800 mb-1" data-key="status_waiting_officer">Status: Waiting for Officer Confirmation</p>
+                        <p class="text-[11px] text-gray-600 leading-relaxed" data-key="msg_claim_sent">Your claim has been sent to the Revenue Officer. Verification usually takes 3-5 working days.</p>
+                    </div>
+                    <button class="w-full bg-gray-200 text-gray-500 py-3 rounded-lg text-xs font-bold cursor-not-allowed" data-key="link_pending">Link Pending...</button>
+                </div>
+
+                <!-- Action Required -->
+                <div id="smam-card" class="bg-white rounded-2xl p-5 shadow-card border border-gray-100 border-l-4 border-l-red-500">
+                    <div class="flex justify-between items-start mb-3"><h3 class="font-bold text-gray-800 w-2/3 leading-tight" data-key="scheme_smam">Agricultural Mechanization (SMAM)</h3><span class="bg-status-actionBg text-status-actionText px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 border border-red-200"><i class="fa-solid fa-circle-exclamation"></i> <span data-key="status_action">Action Required</span></span></div>
+                    <p class="text-[10px] text-gray-400 mb-4 font-mono">App ID: APP-SMAM-2024-112 • Jan 05, 2024</p>
+                    <div class="bg-red-50 p-3 rounded-lg flex gap-2 items-start border border-red-100 mb-4"><i class="fa-solid fa-triangle-exclamation text-red-600 mt-0.5 text-xs"></i><p class="text-xs text-red-800 font-medium" data-key="msg_upload">Please upload updated land document.</p></div>
+                    <button onclick="app.openActionCenter()" class="w-full bg-[#dc2626] text-white py-3 rounded-lg text-sm font-bold shadow-md hover:bg-red-800 flex justify-center items-center gap-2"><span data-key="take_action">Take Action</span> <i class="fa-solid fa-chevron-right text-xs"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== VIEW 3: LAND RECORDS (ABSOLUTE) ==================== -->
+    <div id="view-land-records" class="hidden-view absolute inset-0 z-50 bg-gray-100 overflow-y-auto flex flex-col page-enter">
+        <div class="header-gradient text-white px-4 pt-6 pb-12 rounded-b-[2rem] shadow-lg sticky top-0 z-10">
+            <div class="flex items-center gap-3 mb-4">
+                <i onclick="app.closeLandRecords()" class="fa-solid fa-arrow-left text-lg cursor-pointer hover:bg-white/20 p-2 rounded-full transition"></i>
+                <h1 class="text-xl font-bold" data-key="land_records_title">Land Records (Bhulekh)</h1>
+            </div>
+            <div class="flex items-center gap-2 bg-white/10 w-fit px-3 py-1 rounded-full text-xs mb-2 backdrop-blur-sm border border-white/20"><i class="fa-solid fa-shield-halved text-green-300"></i><span data-key="verified_dilrmp">Verified by DILRMP</span></div>
+            <p class="text-blue-100 text-sm" data-key="view_linked">View your linked lands or add new parcels.</p>
+        </div>
+        <div class="px-4 -mt-8 relative z-10">
+            <div class="flex justify-between items-end mb-2 px-1"><h2 class="text-sm font-bold text-gray-800 uppercase tracking-wider" data-key="linked_parcels">Linked Parcels (1)</h2><span class="text-xs text-blue-600 font-medium bg-blue-50 px-2 py-0.5 rounded" data-key="synced_farmer">Synced via Farmer ID</span></div>
+            <div class="bg-white rounded-xl shadow-md p-4 border-l-4 border-green-500 mb-6 relative overflow-hidden">
+                <i class="fa-solid fa-certificate absolute -right-6 -top-6 text-6xl text-gray-50 opacity-10 rotate-12 pointer-events-none"></i>
+                <div class="flex justify-between items-start mb-3 relative"><div><h3 class="text-lg font-bold text-gray-800">Survey No. 124/2</h3><p class="text-xs text-gray-500">Vill. Rampur, Vidisha, MP</p></div><div class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-check-circle"></i> <span data-key="seeded">Seeded</span></div></div>
+                <div class="grid grid-cols-2 gap-y-3 gap-x-2 text-sm mb-4 relative"><div><span class="block text-xs text-gray-400" data-key="area">Area</span><span class="font-medium text-gray-700">2.50 Acres</span></div><div><span class="block text-xs text-gray-400" data-key="owner_name">Owner Name</span><div class="flex flex-col"><span class="font-medium text-gray-700 leading-tight" data-key="user_name">Rajesh Kumar</span><span class="text-[10px] text-purple-600 bg-purple-50 px-1 rounded w-fit mt-0.5 border border-purple-100"><i class="fa-solid fa-users"></i> Joint Holder</span></div></div><div><span class="block text-xs text-gray-400" data-key="land_type">Land Type</span><span class="font-medium text-gray-700">Irrigated (Rabi)</span></div><div><span class="block text-xs text-gray-400" data-key="soil_health">Soil Health</span><span class="font-medium text-gray-700 flex items-center gap-1">Normal <i class="fa-solid fa-leaf text-green-500 text-[10px]"></i></span></div></div>
+                <div class="flex gap-2 border-t pt-3 relative"><button onclick="app.toggleDetails()" class="flex-1 py-2 text-blue-700 text-sm font-medium hover:bg-blue-50 rounded transition"><i class="fa-solid fa-eye mr-1"></i> <span data-key="view_ror">View RoR</span></button><button class="flex-1 py-2 text-gray-600 text-sm font-medium hover:bg-gray-50 rounded transition"><i class="fa-solid fa-download mr-1"></i> PDF</button></div>
+                <div id="ror-details" class="hidden-view mt-3 pt-3 border-t border-dashed border-gray-300 bg-gray-50 rounded p-3 text-xs"><div class="flex justify-between mb-1"><span class="text-gray-500" data-key="father_name">Father's Name:</span><span class="text-gray-800">Ram Prasad</span></div><div class="flex justify-between"><span class="text-gray-500" data-key="co_owners">Co-Owners:</span><span class="text-gray-800">Suresh Kumar (Brother)</span></div></div>
+            </div>
+        </div>
+        <div class="bg-white rounded-t-[2rem] shadow-[0_-4px_20px_rgba(0,0,0,0.05)] pb-10 flex-1">
+            <div class="p-6">
+                <h2 class="text-lg font-bold text-gray-800 mb-4" data-key="link_more">Link More Land</h2>
+                <div class="flex border-b border-gray-200 mb-6">
+                    <button onclick="app.switchLRTab('location')" id="lr-tab-location" class="flex-1 pb-3 text-sm font-medium tab-active transition-colors"><i class="fa-solid fa-map-location-dot mb-1 block text-lg"></i> <span data-key="tab_location">Location</span></button>
+                    <button onclick="app.switchLRTab('ulpin')" id="lr-tab-ulpin" class="flex-1 pb-3 text-sm font-medium tab-inactive transition-colors"><i class="fa-solid fa-fingerprint mb-1 block text-lg"></i> ULPIN</button>
+                    <button onclick="app.switchLRTab('geo')" id="lr-tab-geo" class="flex-1 pb-3 text-sm font-medium tab-inactive transition-colors"><i class="fa-solid fa-crosshairs mb-1 block text-lg"></i> Geo-Locate</button>
+                </div>
+                <div id="lr-content-location" class="space-y-4 animate-slide-up">
+                    <div><label class="text-xs text-gray-500 font-bold ml-1 mb-1 block" data-key="state">State</label><select class="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block p-3 appearance-none"><option selected>Madhya Pradesh (MP)</option></select><i class="fa-solid fa-chevron-down absolute right-4 top-9 text-gray-400 text-xs"></i></div>
+                    <div class="grid grid-cols-2 gap-4"><div class="relative"><label class="text-xs text-gray-500 font-bold ml-1 mb-1 block" data-key="district">District</label><select class="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg p-3 appearance-none"><option>Vidisha</option></select></div><div class="relative"><label class="text-xs text-gray-500 font-bold ml-1 mb-1 block" data-key="tehsil">Tehsil</label><select class="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg p-3 appearance-none"><option>Vidisha Rural</option></select></div></div>
+                    <div><label class="text-xs text-gray-500 font-bold ml-1 mb-1 block" data-key="village">Village</label><select class="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg p-3 appearance-none"><option>Rampur</option></select></div>
+                    <div><label class="text-xs text-gray-500 font-bold ml-1 mb-1 block" data-key="search_by">Search By</label><input id="khasra-input" type="text" placeholder="Enter Khasra Number (e.g., 14/2)" class="w-full bg-white border border-gray-300 text-gray-900 text-sm rounded-lg block p-3" value="14/2"></div>
+                    <button onclick="app.searchRecords()" class="w-full text-white bg-[#004080] hover:bg-blue-800 font-medium rounded-lg text-sm px-5 py-3 mb-2 shadow-lg" data-key="btn_search">Search Records</button>
+                    <!-- Search Results Area (Simplified for brevity as prev logic works) -->
+                    <div id="search-success" class="hidden-view mt-6 pt-6 border-t border-gray-200 animate-slide-up">
+                        <div class="flex items-center gap-2 mb-3"><div class="h-8 w-1 bg-green-500 rounded-full"></div><h3 class="font-bold text-gray-800" data-key="record_found">Record Found</h3></div>
+                        <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm relative overflow-hidden"><div class="flex justify-between"><span class="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">Private Land</span><span class="text-xs text-orange-600 font-bold bg-orange-100 px-2 py-1 rounded">Not Linked</span></div><h4 class="font-bold text-lg mt-2">Khasra No. 112/4</h4><p class="text-sm text-gray-600">Owner: Ram Prasad</p><p class="text-xs text-gray-500 mt-1">Area: 1.2 Acres • Rainfed</p><button id="link-profile-btn" onclick="app.linkProfile()" class="mt-3 w-full border border-blue-600 text-blue-600 font-medium py-2 rounded-lg text-sm hover:bg-blue-50 transition" data-key="link_to_profile">Link to Profile</button></div>
+                    </div>
+                    <div id="search-fail" class="hidden-view mt-6 pt-6 border-t border-gray-200 animate-slide-up">
+                        <div class="bg-red-50 border border-red-200 rounded-lg p-4 text-center"><i class="fa-solid fa-circle-exclamation text-red-500 text-3xl mb-2"></i><h3 class="font-bold text-red-800 mb-1">Record Not Found</h3><p class="text-xs text-red-600 mb-3">We could not match Khasra No. in Village Rampur.</p><div class="bg-white p-3 rounded border border-red-100 text-left"><p class="text-[10px] text-gray-500 uppercase font-bold mb-1">Action Required:</p><p class="text-xs text-gray-700">Please visit the <strong>Patwari Office, Vidisha Rural</strong> with your physical passbook to update the State Bhulekh records.</p></div></div>
+                    </div>
+                </div>
+                <div id="lr-content-ulpin" class="hidden-view space-y-6 animate-slide-up">
+                    <div class="text-center p-4 bg-blue-50 rounded-lg border border-blue-100"><i class="fa-solid fa-id-card text-3
